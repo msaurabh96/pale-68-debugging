@@ -1,0 +1,6 @@
+langgraph
+langchain-openai
+langchain-core
+python-dotenv
+https://static.testops.ai/sdk/python/browserstack_ai_sdk-1.0.0a19.tar.gz
+# langchain-anthropic  # Uncomment if provider="anthropic" is needed
