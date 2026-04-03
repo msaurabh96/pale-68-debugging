@@ -1,6 +1,7 @@
-langgraph
-langchain-openai
-langchain-core
+langchain==1.2.10
+langchain-google-genai==4.2.1
+pydantic
 python-dotenv
-https://static.testops.ai/sdk/python/browserstack_ai_sdk-1.0.0a19.tar.gz
+openai
+/Users/saurabh/Desktop/repo/testOps/testops-sdk/testops-python-wrapper/dist/browserstack_ai_sdk-1.0.0a21.tar.gz
 # langchain-anthropic  # Uncomment if provider="anthropic" is needed

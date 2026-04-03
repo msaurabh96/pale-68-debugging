@@ -15,6 +15,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+
+logging.getLogger("opentelemetry").setLevel(logging.DEBUG)
+
+
 from browserstack_ai_sdk import Observe
 
 Observe.init()
@@ -36,6 +40,8 @@ from langchain.agents.structured_output import ToolStrategy
 from langgraph.checkpoint.memory import MemorySaver
 
 logger = logging.getLogger(__name__)
+
+import threading
 
 # ---------------------------------------------------------------------------
 # Constants / hardcoded defaults
@@ -263,7 +269,6 @@ def initialize_agent(
 # ---------------------------------------------------------------------------
 
 async def main():
-    initialize_agent()
     agent = get_agent()
 
     config = {"configurable": {"thread_id": "analysis-001"}}
@@ -298,6 +303,40 @@ async def main():
     print(f"Agent info:          {get_model_info()}")
 
 
+async def worker_loop():
+    import openai, time
+
+    initialize_agent()
+
+    # Simple OpenAI call to test flush behavior
+    # client = openai.OpenAI()
+    # resp = client.chat.completions.create(
+    #     model="gpt-4o-mini",
+    #     messages=[{"role": "user", "content": "Say hello in 5 words."}],
+    # )
+    # print(f"\n[OpenAI] {resp.choices[0].message.content}\n")
+
+    # print("Sleeping 15s to check timer-based flush...")
+    # time.sleep(15)
+    # print("Done sleeping. Check dashboard for the trace.\n")
+
+    loop_count = 0
+    while loop_count < 10:
+        loop_count += 1
+        logger.info(f"[worker] Starting iteration #{loop_count}")
+        try:
+            await main()
+        except Exception as e:
+            logger.error(f"[worker] Iteration #{loop_count} failed: {e}")
+        logger.info(f"[worker] Completed iteration #{loop_count}, sleeping briefly...")
+        await asyncio.sleep(0.5)
+    logger.info("[worker] Completed all iterations, sleeping for 100 seconds...")
+    for t in threading.enumerate():
+        print(f"Thread: {t.name}, alive: {t.is_alive()}, daemon: {t.daemon}")
+    await asyncio.sleep(20)
+    
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(main())
+    asyncio.run(worker_loop())
+    # worker_loop()
